@@ -85,6 +85,7 @@ export function initDeferredDashboardFonts(): void {
 
 export function initVercelAnalytics(): void {
   if (vercelAnalyticsScheduled || typeof window === 'undefined') return;
+  if (import.meta.env.VITE_ANALYTICS_ENABLED === 'false') return;
   vercelAnalyticsScheduled = true;
   scheduleAfterFirstPaint(() => {
     void import('@vercel/analytics')
