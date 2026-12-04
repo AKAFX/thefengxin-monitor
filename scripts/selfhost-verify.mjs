@@ -58,7 +58,9 @@ try {
     await page.screenshot({ path: 'selfhost-evidence/desktop.png' });
     await page.getByRole('button', { name: 'SETTINGS', exact: true }).click();
     assert.ok(await page.locator('a[href="https://github.com/AKAFX/thefengxin-monitor"]').count());
-    await page.keyboard.press('Escape');
+    const settings = page.getByRole('dialog', { name: 'SETTINGS', exact: true });
+    await settings.getByRole('button', { name: 'Close', exact: true }).click();
+    await settings.waitFor({ state: 'hidden' });
     await page.getByRole('button', { name: 'Search country, topic, ticker, panel…', exact: true }).click();
     const search = page.getByRole('combobox', { name: 'Search or type a command...', exact: true });
     await search.fill('China');
