@@ -193,6 +193,10 @@ if (isMain) {
     declareRecords,
     schemaVersion: 1,
     maxStaleMin: 89280, // matches api/health.js SEED_META (monthly cron on 1st; 62d window)
+    ...(process.env.WM_CLIMATE_NORMALS_DEADLINE_MS ? {
+      lockTtlMs: NORMALS_FETCH_PHASE_SOFT_DEADLINE_MS + 120_000,
+      fetchPhaseTimeoutMs: NORMALS_FETCH_PHASE_SOFT_DEADLINE_MS + 30_000,
+    } : {}),
   }).catch((err) => {
     const cause = err.cause ? ` (cause: ${err.cause.message || err.cause.code || err.cause})` : '';
     console.error('FATAL:', (err.message || err) + cause);
