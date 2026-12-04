@@ -8,16 +8,12 @@ on:
         type: choice
         options: [core, news, slow]
         default: core
-  schedule:
-    - cron: '2-57/5 * * * *'
-    - cron: '7,22,37,52 * * * *'
-    - cron: '13 */6 * * *'
 
 permissions:
   contents: read
 
 concurrency:
-  group: selfhost-refresh-${{ github.event.inputs.group || github.event.schedule }}
+  group: selfhost-refresh-${{ github.event.inputs.group || 'core' }}
   cancel-in-progress: false
 
 jobs:
@@ -41,15 +37,6 @@ jobs:
       - run: npm ci
       - name: Refresh native public sources
         env:
-          GROUP: ${{ inputs.group }}
-          SCHEDULE: ${{ github.event.schedule }}
+          GROUP: ${{ inputs.group || 'core' }}
         run: |
-          if [ -z "$GROUP" ]; then
-            case "$SCHEDULE" in
-              '2-57/5 * * * *') GROUP=core ;;
-              '7,22,37,52 * * * *') GROUP=news ;;
-              '13 */6 * * *') GROUP=slow ;;
-              *) exit 1 ;;
-            esac
-          fi
           node scripts/selfhost-refresh.mjs "$GROUP"
