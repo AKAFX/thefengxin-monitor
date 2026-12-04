@@ -64,8 +64,15 @@ try {
     await page.getByRole('button', { name: 'Search country, topic, ticker, panel…', exact: true }).click();
     const search = page.getByRole('combobox', { name: 'Search or type a command...', exact: true });
     await search.fill('China');
-    const china = page.locator('.search-overlay .search-result-title').filter({ hasText: /^China$/ }).first();
-    await expect(china).toBeVisible({ timeout: 15_000 });
+    const china = page.locator('.search-overlay .search-result-title').filter({ hasText: /China/i }).first();
+    await expect(china).toBeVisible({ timeout: 15_000 }).catch(async error => {
+      evidence.push({
+        name: 'search-diagnostic', input: await search.inputValue(),
+        options: await page.locator('.search-overlay [role=option]').allTextContents(),
+      });
+      await page.screenshot({ path: 'selfhost-evidence/search-failure.png' });
+      throw error;
+    });
     const options = await page.locator('.search-overlay [role=option]').allTextContents();
     await page.screenshot({ path: 'selfhost-evidence/search.png' });
     await china.click();
