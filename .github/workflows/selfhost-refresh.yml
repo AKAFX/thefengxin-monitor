@@ -9,7 +9,7 @@ on:
         options: [core, news, slow]
         default: core
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-57/5 * * * *'
     - cron: '7,22,37,52 * * * *'
     - cron: '13 */6 * * *'
 
@@ -44,7 +44,7 @@ jobs:
         run: |
           if [ -z "$GROUP" ]; then
             case "$SCHEDULE" in
-              '*/5 * * * *') GROUP=core ;;
+              '2-57/5 * * * *') GROUP=core ;;
               '7,22,37,52 * * * *') GROUP=news ;;
               '13 */6 * * *') GROUP=slow ;;
               *) exit 1 ;;
