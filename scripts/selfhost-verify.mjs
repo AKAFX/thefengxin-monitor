@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 
 const base = new URL(process.env.MONITOR_URL || 'https://thefengxin-monitor-phi.vercel.app');
 assert.equal(base.protocol, 'https:');
@@ -54,6 +54,7 @@ try {
     await page.goto(base.href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
     await page.getByRole('button', { name: 'SETTINGS', exact: true }).waitFor({ timeout: 60_000 });
     await page.locator('canvas').first().waitFor({ timeout: 30_000 });
+    await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
     await page.screenshot({ path: 'selfhost-evidence/desktop.png' });
     await page.getByRole('button', { name: 'SETTINGS', exact: true }).click();
     assert.ok(await page.locator('a[href="https://github.com/AKAFX/thefengxin-monitor"]').count());
@@ -61,13 +62,25 @@ try {
     await page.getByRole('button', { name: 'Search country, topic, ticker, panel…', exact: true }).click();
     const search = page.getByRole('combobox', { name: 'Search or type a command...', exact: true });
     await search.fill('China');
-    await page.locator('.search-overlay [role=option]').first().waitFor();
+    const china = page.locator('.search-overlay .search-result-title').filter({ hasText: /^China$/ }).first();
+    await expect(china).toBeVisible({ timeout: 15_000 });
     const options = await page.locator('.search-overlay [role=option]').allTextContents();
-    await page.keyboard.press('Escape');
+    await page.screenshot({ path: 'selfhost-evidence/search.png' });
+    await china.click();
     await search.waitFor({ state: 'hidden' });
+    const textureLoaded = page.waitForResponse(response =>
+      response.url().includes('/textures/earth-') && response.status() === 200, { timeout: 30_000 });
     await page.getByRole('button', { name: '3D', exact: true }).click();
+    const textureResponse = await textureLoaded;
+    await textureResponse.finished();
     await page.locator('canvas').first().waitFor();
-    evidence.push({ name: 'desktop-browser', search: options.slice(0, 3), canvases: await page.locator('canvas').count(), errors });
+    await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    evidence.push({
+      name: 'desktop-browser', search: options.slice(0, 3),
+      texture: textureResponse.url(), textureStatus: textureResponse.status(),
+      canvases: await page.locator('canvas').count(), errors,
+    });
     await page.screenshot({ path: 'selfhost-evidence/globe.png' });
     assert.deepEqual(errors, []);
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
