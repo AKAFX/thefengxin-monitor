@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -8,8 +9,8 @@ const groups = {
   core: ['seed-earthquakes.mjs', 'seed-weather-alerts.mjs', 'seed-crypto-quotes.mjs'],
   news: ['selfhost-news.mjs'],
   slow: [
-    'seed-natural-events.mjs', 'seed-climate-anomalies.mjs',
-    'seed-service-statuses.mjs', 'seed-prediction-markets.mjs',
+    'seed-natural-events.mjs', 'seed-climate-zone-normals.mjs', 'seed-climate-anomalies.mjs',
+    'seed-prediction-markets.mjs',
     'seed-market-quotes.mjs', 'seed-commodity-quotes.mjs',
     'seed-submarine-cables.mjs', 'seed-military-bases.mjs',
     'seed-webcams.mjs', 'seed-imf-macro.mjs',
@@ -22,6 +23,22 @@ if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN
 
 const results = [];
 async function run(script) {
+  if (script === 'seed-military-bases.mjs'
+    && !existsSync('/data/military-bases-final.json')
+    && !existsSync(path.join(root, 'scripts/data/military-bases-final.json'))
+    && !(process.env.CLOUDFLARE_R2_ACCOUNT_ID
+      && (process.env.CLOUDFLARE_R2_TOKEN || process.env.CLOUDFLARE_API_TOKEN))) {
+    return { script, ok: true, skipped: true, reason: 'The optional military-base corpus is not configured' };
+  }
+  if (script === 'seed-climate-zone-normals.mjs') {
+    const response = await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/get/climate%3Azone-normals%3Av1`, {
+      headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Climate baseline cache check failed: ${response.status}`);
+    const { result } = await response.json();
+    if (result) return { script, ok: true, skipped: true, reason: 'The native climate baseline is already seeded' };
+  }
   const start = Date.now();
   const args = script === 'selfhost-news.mjs'
     ? ['--import', 'tsx', path.join(root, 'scripts', script)]
@@ -36,7 +53,8 @@ async function run(script) {
       timedOut = true;
       child.kill('SIGTERM');
       kill = setTimeout(() => child.kill('SIGKILL'), 5000);
-    }, script === 'seed-imf-macro.mjs' ? 600000 : 180000);
+    }, script === 'seed-imf-macro.mjs' ? 600000
+      : script === 'seed-climate-zone-normals.mjs' ? 300000 : 180000);
     child.once('error', error => {
       clearTimeout(timer);
       clearTimeout(kill);
