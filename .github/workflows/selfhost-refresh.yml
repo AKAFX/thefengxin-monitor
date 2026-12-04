@@ -30,6 +30,8 @@ jobs:
       UPSTASH_REDIS_REST_TOKEN: ${{ secrets.WM_UPSTASH_REDIS_REST_TOKEN }}
       VERCEL_ENV: production
       IRAN_EVENTS_ENABLED: 'false'
+      WM_CLIMATE_NORMALS_BATCH_DELAY_MS: '15000'
+      WM_CLIMATE_NORMALS_DEADLINE_MS: '900000'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

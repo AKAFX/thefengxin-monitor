@@ -13,8 +13,8 @@ const NORMALS_TTL = 95 * 24 * 60 * 60; // 95 days = >3x a 31-day monthly interva
 const NORMALS_START = '1991-01-01';
 const NORMALS_END = '2020-12-31';
 const NORMALS_BATCH_SIZE = 2;
-const NORMALS_BATCH_DELAY_MS = 3_000;
-export const NORMALS_FETCH_PHASE_SOFT_DEADLINE_MS = 225_000;
+const NORMALS_BATCH_DELAY_MS = Number(process.env.WM_CLIMATE_NORMALS_BATCH_DELAY_MS) || 3_000;
+export const NORMALS_FETCH_PHASE_SOFT_DEADLINE_MS = Number(process.env.WM_CLIMATE_NORMALS_DEADLINE_MS) || 225_000;
 
 function createNormalsFailure(message, deadlineExhausted) {
   const error = new Error(message);

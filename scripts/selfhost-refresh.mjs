@@ -54,7 +54,7 @@ async function run(script) {
       child.kill('SIGTERM');
       kill = setTimeout(() => child.kill('SIGKILL'), 5000);
     }, script === 'seed-imf-macro.mjs' ? 600000
-      : script === 'seed-climate-zone-normals.mjs' ? 300000 : 180000);
+      : script === 'seed-climate-zone-normals.mjs' ? 1200000 : 180000);
     child.once('error', error => {
       clearTimeout(timer);
       clearTimeout(kill);
