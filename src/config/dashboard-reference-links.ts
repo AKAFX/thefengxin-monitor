@@ -31,6 +31,8 @@ export function resolveDashboardSiteOrigin(options: {
 }
 
 export const DASHBOARD_EXTERNAL_SITE_LINKS = [
+  { label: 'FENG XIN', href: 'https://thefengxin.com/personal/' },
+  { label: 'Self-hosted source (AGPL-3.0)', href: 'https://github.com/AKAFX/thefengxin-monitor' },
   { label: 'Blog', href: 'https://www.worldmonitor.app/blog/' },
   { label: 'Docs', href: 'https://www.worldmonitor.app/docs/documentation' },
   { label: 'Status', href: 'https://status.worldmonitor.app/' },

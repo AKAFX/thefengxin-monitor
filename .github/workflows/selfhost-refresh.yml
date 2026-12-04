@@ -1,0 +1,53 @@
+name: Self-hosted WorldMonitor data
+
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Native collector group
+        type: choice
+        options: [core, news, slow]
+        default: core
+  schedule:
+    - cron: '*/5 * * * *'
+    - cron: '7,22,37,52 * * * *'
+    - cron: '13 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selfhost-refresh-${{ github.event.inputs.group || github.event.schedule }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'AKAFX/thefengxin-monitor' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      UPSTASH_REDIS_REST_URL: ${{ secrets.WM_UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.WM_UPSTASH_REDIS_REST_TOKEN }}
+      VERCEL_ENV: production
+      IRAN_EVENTS_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Refresh native public sources
+        env:
+          GROUP: ${{ inputs.group }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -z "$GROUP" ]; then
+            case "$SCHEDULE" in
+              '*/5 * * * *') GROUP=core ;;
+              '7,22,37,52 * * * *') GROUP=news ;;
+              '13 */6 * * *') GROUP=slow ;;
+              *) exit 1 ;;
+            esac
+          fi
+          node scripts/selfhost-refresh.mjs "$GROUP"

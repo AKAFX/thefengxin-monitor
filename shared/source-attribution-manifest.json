@@ -11,10 +11,16 @@
       "status": "excluded",
       "references": [
         {
+          "path": "api/_cors.js"
+        },
+        {
           "path": "scripts/measure-trade-animation-rebuild.mjs"
         },
         {
           "path": "scripts/profile-news-hybrid-clustering-7782-dashboard.mjs"
+        },
+        {
+          "path": "server/cors.ts"
         },
         {
           "path": "src/services/desktop-sign-in-page.ts"

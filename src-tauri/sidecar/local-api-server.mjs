@@ -3055,6 +3055,7 @@ export async function createLocalApiServer(options = {}) {
     context,
     routes,
     server,
+    handleRequest,
     async start() {
       const tryListen = (port) => new Promise((resolve, reject) => {
         const onListening = () => { server.off('error', onError); resolve(); };

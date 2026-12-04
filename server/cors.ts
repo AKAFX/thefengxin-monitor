@@ -147,6 +147,9 @@ function isOwnPreviewDeploymentOrigin(origin: string): boolean {
 }
 
 export function isAllowedOrigin(origin: string): boolean {
+  if (process.env.LOCAL_API_MODE === 'docker'
+    && process.env.LOCAL_API_PORT
+    && origin === `http://127.0.0.1:${process.env.LOCAL_API_PORT}`) return true;
   if (!origin || origin.length > MAX_ORIGIN_BYTES
     || ORIGIN_ENCODER.encode(origin).byteLength > MAX_ORIGIN_BYTES) return false;
   if (isWorldMonitorGoogleTranslateOrigin(origin)) return true;

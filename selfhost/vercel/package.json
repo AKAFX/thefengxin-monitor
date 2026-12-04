@@ -1,0 +1,9 @@
+{
+  "name": "thefengxin-worldmonitor",
+  "private": true,
+  "version": "2.11.9",
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-selfhost-vercel.mjs"
+  }
+}
